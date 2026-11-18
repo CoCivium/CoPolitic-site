@@ -137,6 +137,10 @@ def validate(m: dict, html: str, llms: str, html_sha: str) -> dict:
     for link in parser.links:
         if link.startswith("#") or link in ("ai/index.json", "llms.txt"):
             continue
+        # W03: in-site research pages are allowed only if the target exists in this tree.
+        if link.startswith("research/") and ".." not in link:
+            need((ROOT / link / "index.html").is_file() or (ROOT / link).is_file(), "BROKEN_RESEARCH_LINK")
+            continue
         parsed = urlparse(link)
         need(parsed.scheme == "https" and parsed.hostname in allowed_github, "UNSAFE_EXTERNAL_LINK")
     expected_human = [
@@ -172,7 +176,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(validate(self.m, self.h, self.l, self.sha)["result"], "PASS_STRUCTURE_ONLY")
 
     def test_02_human_source_exact_blob(self):
-        self.assertEqual(self.sha, "a6ef70f8bd8413175e0bf5af334ba2c725c6acbb")
+        self.assertEqual(self.sha, "b00ad82d8df0826a26b2ae313c35361509159e34")
 
     def test_03_machine_and_human_have_same_civic_limits(self):
         self.assertIn("not a political party", self.h.lower())

@@ -1,0 +1,33 @@
+{
+  "schema": "copolitic.citations/w03",
+  "checked_utc": "before 2026-11-18T17:30Z (commit time)",
+  "method": "WebSearch by identifier and by title; direct fetch of DOI/Crossref/PubMed not permitted from this session",
+  "page": "research/coscendence-synthetic-motives/index.html",
+  "citations": [
+    {
+      "href": "https://doi.org/10.6028/NIST.AI.600-1",
+      "label": "NIST AI RMF Generative AI Profile (2024)",
+      "status": "VERIFIED",
+      "evidence": "NIST AI 600-1 PDF front matter lists this DOI; multiple independent references (airc.nist.gov, nist.gov)"
+    },
+    {
+      "href": "https://doi.org/10.1093/jcmc/zmag009",
+      "label": "Wu & Shen (2026), machine agency attribution framework",
+      "status": "UNVERIFIED",
+      "evidence": "identifier and title searches returned no matching record; not proof of non-existence"
+    },
+    {
+      "href": "https://link.springer.com/article/10.1007/s13347-026-01133-1",
+      "label": "Howdle (2026), Anthropomorphising AI: Two Modes, Two Errors",
+      "status": "UNVERIFIED",
+      "evidence": "identifier and title searches returned no matching record; not proof of non-existence"
+    },
+    {
+      "href": "https://pubmed.ncbi.nlm.nih.gov/42687985/",
+      "label": "Sentient AI in robots and agents (2026)",
+      "status": "UNVERIFIED",
+      "evidence": "PMID and title searches returned no matching record; not proof of non-existence"
+    }
+  ],
+  "noindex_decision": "KEEP noindex,nofollow on all research pages until (a) every citation is VERIFIED or removed and (b) the site reaches PUBLIC_VERIFIED. Indexing unverified citations would let search engines and AI crawlers propagate them."
+}

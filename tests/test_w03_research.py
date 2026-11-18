@@ -24,6 +24,15 @@ class W03(unittest.TestCase):
             with self.subTest(page=p.parent.name):
                 self.assertIn('href="../../"', read(p))
 
+    def test_home_link_inside_main(self):
+        # Found in 320px render: a nav placed before <main> escaped the page padding.
+        for p in PAGES:
+            s = read(p)
+            with self.subTest(page=p.parent.name):
+                i = s.index('href="../../"')
+                self.assertGreater(i, s.index("<main"))
+                self.assertLess(i, s.index("</main>"))
+
     def test_relative_links_resolve(self):
         for p in PAGES:
             for h in re.findall(r'href="(\.\./[^"#]*)"', read(p)):

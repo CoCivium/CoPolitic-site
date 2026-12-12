@@ -34,6 +34,7 @@ main.mxv{grid-template-columns:minmax(0,1fr)}
 .tipcard{background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin:0 0 12px;font-size:15px}
 .tipcard b{color:var(--acc);font-size:13px;letter-spacing:.04em}
 #tips details{background:var(--card);border-radius:14px;padding:10px 16px}#tips summary{cursor:pointer;min-height:32px}#tips li{margin:6px 0}
+.gbtn{margin:4px 6px 4px 0}.gok{color:#3fb4a8}.gno{color:#ff6f61}
 </style>
 </head>
 <body>
@@ -167,12 +168,23 @@ function renderMatrix(){const H=document.getElementById("askhead");H.innerHTML=`
   return `<tr class="${split?"split":""}"><th scope="row">${i+1}. ${esc(gtext(q))}${split?' <span class="splitTag">they split here</span>':""}</th>${st.P.map((p,k)=>`<td><select data-q="${i}" data-k="${k}" aria-label="${esc(p.name)}, scenario ${i+1}"><option value="">–</option>${q.o.map((o,j)=>`<option value="${j}" ${p.ans[i]===j?"selected":""}>${esc(o)}</option>`).join("")}<option value="skip" ${p.ans[i]==="skip"?"selected":""}>Does not matter much</option></select></td>`).join("")}</tr>`}).join("");
  const close=`<tr><th scope="row">Closest set (3+ answers)</th>${st.P.map(p=>{const m=vecOf(p);if(m.answered-m.skips<3)return `<td style="color:var(--soft)">–</td>`;const f=fitsOf(p),b=f.indexOf(Math.max(...f));return `<td><b>${esc(S[b].n)}</b></td>`}).join("")}</tr>`;
  document.getElementById("qs").innerHTML=`<div class="mxwrap"><table class="mx"><thead><tr><th scope="col" style="text-align:left">Scenario</th>${st.P.map((p,k)=>`<th scope="col"><button class="mxh" data-p="${k}" aria-pressed="${k===st.cur}" title="Light the cloud for ${esc(p.name)}">${av(p,k,32)}${esc(p.name)}</button></th>`).join("")}</tr></thead><tbody>${rows}${close}</tbody></table></div>`}
-function renderQs(){document.querySelector("main").classList.toggle("mxv",st.view==="matrix");if(st.view==="matrix"&&st.P.length>1)return renderMatrix();const p=P();
+let G=null;
+function newRound(){const pool=S.map((s,i)=>i).filter(i=>S[i].v);const t=pool[Math.floor(Math.random()*pool.length)];
+ const ans=Q.map(q=>{const v=2+2*S[t].v[q.a]+(Math.random()*1.2-.6);return Math.max(0,Math.min(4,Math.round(v)))});
+ const order=Q.map((_,i)=>i).sort(()=>Math.random()-.5);const f=fitsOf({ans});let best=t;S.forEach((s,i)=>{if(s.v&&f[i]>f[best])best=i});G={t:best,ans,order,shown:2,done:null,name:rname(),look:Math.floor(Math.random()*6)}}
+function renderGame(){if(!G)newRound();const g=st.game||(st.game={played:0,score:0});
+ document.getElementById("askhead").innerHTML=`${av(G,9,44)}Guess ${esc(G.name)}'s closest set <span style="font:400 14px Inter,sans-serif;color:var(--soft)">· ${esc(G.name)} is made up by the page; fewer answers seen, more points</span>`;
+ const rows=G.order.slice(0,G.shown).map(i=>`<div class="q"><p style="font-weight:400">${esc(gtext(Q[i]))}</p><p><b>${esc(Q[i].o[G.ans[i]])}</b></p></div>`).join("");
+ const pts=Q.length+1-G.shown;
+ const res=G.done===null?"":G.done===G.t?`<p class="gok"><b>Right: ${esc(S[G.t].n)}. +${G.pts} points.</b></p>`:`<p class="gno"><b>Not quite: ${esc(G.name)} was closest to ${esc(S[G.t].n)}.</b> Open it in the cloud to read why.</p>`;
+ document.getElementById("qs").innerHTML=rows+`<div class="q">${G.done===null?`<p>Which set fits ${esc(G.name)} best? (worth ${pts} now)</p>${S.map((s,i)=>s.v?`<button class="gbtn" data-g="${i}">${esc(s.n)}</button>`:"").join("")}${G.shown<Q.length?`<p><button id="gmore">Show another answer</button></p>`:""}`:res+`<p><button id="gnext">Play another round</button></p>`}<p style="font-size:13px;color:var(--soft)">Rounds played: ${g.played} · points: ${g.score}. A game about the sets, not about anyone: the mystery persona is generated, and nothing here is about you.</p></div>`}
+function renderQs(){document.querySelector("main").classList.toggle("mxv",st.view==="matrix");if(st.view==="game")return renderGame();if(st.view==="matrix"&&st.P.length>1)return renderMatrix();const p=P();
  document.getElementById("askhead").innerHTML=`${av(p,st.cur,44)}${esc(p.name)} is answering <span style="font:400 14px Inter,sans-serif;color:var(--soft)">· whoever ${esc(p.name)} is stays with you; this page never asks</span>`;
  document.getElementById("qs").innerHTML=Q.map((q,i)=>`<fieldset class="q" style="border:0"><p>${i+1}. ${qtext(q,p)}</p><div class="scale">${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${p.ans[i]===j?"checked":""}>${esc(o)}</label>`).join("")}<label class="skip"><input type="radio" name="q${i}" value="skip" ${p.ans[i]==="skip"?"checked":""}>This does not matter much to ${esc(p.name)}</label></div></fieldset>`).join("")}
 function renderBar(){const mx=st.view==="matrix"&&st.P.length>1;document.getElementById("pbar").innerHTML=st.P.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===st.cur}">${av(p,i,26)}${esc(p.name)}</button>`).join("")
  +(st.P.length<MAXP()?`<button id="padd">+ Add a persona</button>`:"")
- +(st.P.length>1?`<button id="pview">${mx?"One at a time":"See all side by side"}</button>`:"")
+ +`<button id="pgame">${st.view==="game"?"Back to personas":"Play a round"}</button>`
+ +(st.P.length>1&&st.view!=="game"?`<button id="pview">${mx?"One at a time":"See all side by side"}</button>`:"")
  +`<button id="plook">Change ${esc(P().name)}'s look</button><button id="pren">Rename ${esc(P().name)}</button>`
  +(st.P.length>1?`<button id="pdel">Remove ${esc(P().name)}</button>`:"")+`<button id="pforget">Forget everything</button>`}
 function vecOf(p){const sum=Array(6).fill(0),n=Array(6).fill(0);let skips=0,answered=0;p.ans.forEach((v,i)=>{if(v===null||v===undefined)return;answered++;if(v==="skip"){skips++;return}sum[Q[i].a]+=(v-2)/2;n[Q[i].a]++});return{vec:sum.map((s,k)=>n[k]?s/n[k]:null),skips,answered}}
@@ -199,6 +211,7 @@ function open(i){const s=S[i],m=vecOf(P()),p=document.getElementById("panel"),ke
 document.getElementById("pmodes").innerHTML=`<p style="font-weight:400;font-size:14px;color:var(--soft);margin:0">Ideas: ${IDEAS.map(esc).join(" · ")}. Nothing here records which.</p>`;
 document.getElementById("pwarn").textContent="If a persona stands for someone real, it is only your guess about them. Please don't use it to profile a real, named private person.";
 document.getElementById("pbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="pgame"){st.view=st.view==="game"?"one":"game";if(st.view==="game")newRound();save();renderAll();return}
  if(b.id==="pview"){st.view=st.view==="matrix"?"one":"matrix";save();renderAll();return}
  if(b.id==="plook"){const p=P();p.look=((p.look??0)+1)%6;save();renderAll();return}
  if(b.id==="pren"){ren=true;document.getElementById("pname").value=P().name;document.getElementById("pform").style.display="block";document.getElementById("pname").focus();return}
@@ -211,7 +224,11 @@ let ren=false;
 document.getElementById("pform").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("pname").value.trim()||rname();
  if(ren){P().name=name;ren=false;document.getElementById("pform").style.display="none";save();renderAll();return}
  st.P.push({name,look:Math.floor(Math.random()*6),ans:Array(Q.length).fill(null)});st.cur=st.P.length-1;document.getElementById("pform").style.display="none";document.getElementById("pname").value="";save();renderAll()});
-document.getElementById("qs").addEventListener("click",e=>{const b=e.target.closest(".mxh");if(!b)return;st.cur=+b.dataset.p;save();renderBar();renderQs();draw()});
+document.getElementById("qs").addEventListener("click",e=>{const gb=e.target.closest("button");if(gb&&st.view==="game"){const g=st.game||(st.game={played:0,score:0});
+  if(gb.id==="gmore"){G.shown++;renderGame();return}
+  if(gb.id==="gnext"){newRound();renderGame();return}
+  if(gb.dataset.g!=null){G.done=+gb.dataset.g;G.pts=G.done===G.t?Q.length+1-G.shown:0;g.played++;g.score+=G.pts;save();renderGame();return}}
+ const b=e.target.closest(".mxh");if(!b)return;st.cur=+b.dataset.p;save();renderBar();renderQs();draw()});
 document.getElementById("qs").addEventListener("change",e=>{setTimeout(()=>{tipsCheck();save()},0);if(e.target.tagName==="SELECT"){const q=+e.target.dataset.q,k=+e.target.dataset.k,v=e.target.value;st.P[k].ans[q]=v===""?null:v==="skip"?"skip":+v;st.cur=k;save();renderBar();renderQs();draw();const s=document.querySelector(`select[data-q="${q}"][data-k="${k}"]`);if(s)s.focus();return}const i=+e.target.name.slice(1);P().ans[i]=e.target.value==="skip"?"skip":+e.target.value;save();draw()});
 svg.addEventListener("click",e=>{const g=e.target.closest(".set");if(g)open(+g.dataset.i)});
 svg.addEventListener("keydown",e=>{const g=e.target.closest(".set");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(+g.dataset.i)}});

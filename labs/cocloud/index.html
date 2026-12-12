@@ -27,9 +27,9 @@ header p{color:var(--soft);max-width:70ch;margin:.2em 0}
 .tag{display:inline-block;font-size:13px;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:2px 10px;margin-bottom:10px}
 </style>
 <header class="wrap">
-<span class="tag">CoPolitic labs preview · demonstration sets · not indexed</span>
+<span class="tag">CoPolitic labs preview · demonstration sets · personas · not indexed</span>
 <h1>A cloud of belief sets, in no particular order</h1>
-<p>Answer a few everyday scenarios. Sets that resemble your answers glow brighter; none is ranked first. Open any set to read it and tell us whether the description fits.</p>
+<p>Two personas answer the same everyday scenarios, and the cloud shows where they meet and part. Either one may be you, or neither: the page never asks, and nothing it keeps can say. Rename them, add more, or switch between them. Sets that resemble your answers glow brighter; none is ranked first. Open any set to read it and tell us whether the description fits.</p>
 </header>
 
 <style>
@@ -42,6 +42,9 @@ main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;pad
 .scale label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .scale input{margin-top:3px}
 .skip{flex-basis:100%!important;color:var(--soft)}
+#pbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#pbar button{display:flex;gap:8px;align-items:center}#pbar button[aria-pressed=true]{border-color:var(--acc)}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
 #cloudbox{position:sticky;top:12px;align-self:start}
 svg{width:100%;height:auto;display:block;border-radius:18px;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--cloud) 18%,transparent),transparent 60%),var(--card)}
 .set{cursor:pointer;transition:opacity .4s}
@@ -58,7 +61,15 @@ svg{width:100%;height:auto;display:block;border-radius:18px;background:radial-gr
 .fb button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
 </style>
 <main class="wrap">
-<section id="qs" aria-label="Scenario questions"></section>
+<section aria-label="Personas and questions">
+<div id="pbar"></div>
+<form id="pform" class="q" style="display:none"><p>Name a new persona</p>
+<input id="pname" maxlength="24" placeholder="A name, e.g. Kestrel" aria-label="Persona name" style="font:16px Inter,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;margin-bottom:8px">
+<div class="scale" id="pmodes"></div>
+<p id="pwarn" style="font-weight:400;font-size:14px;color:var(--soft);margin:8px 0 0"></p>
+<div style="display:flex;gap:8px;margin-top:10px"><button type="submit">Start asking</button><button type="button" id="pcancel">Cancel</button></div></form>
+<h2 id="askhead" style="font-size:24px;margin:6px 0 10px"></h2>
+<div id="qs"></div></section>
 <section id="cloudbox" aria-label="Belief set cloud">
 <svg id="cloud" viewBox="0 0 600 440" role="img" aria-label="Cloud of belief sets; brighter sets fit your answers more closely"></svg>
 <div id="note">Answer any question to light up the cloud. Skip whatever does not matter to you.</div>
@@ -73,6 +84,7 @@ svg{width:100%;height:auto;display:block;border-radius:18px;background:radial-gr
 <footer class="wrap about">
 <div><h3>Not about identity</h3><p>Nothing here says who you are or who you should be. Sets describe ideas, not people, and say nothing about the beliefs of anyone who built this site.</p></div>
 <div><h3>Names are new on purpose</h3><p>Coined names keep old labels from deciding for you. In this prototype the sets are invented demonstrations with no real-world lineage. Sets based on living traditions will show their lineage after you explore, and only once people who hold them agree the description is fair.</p></div>
+<div><h3>Every answer is a persona's</h3><p>All answers belong to named personas, and the page never records who a persona stands for. Compare personas to see where they overlap. If one stands for someone real, it is only a guess about them; please do not profile a real, named private person.</p></div>
 <div><h3>Your answers stay here</h3><p>Everything runs in your browser. Nothing is sent anywhere. Your feedback is kept only on this device, and you can copy it to share it if you choose.</p></div>
 <div><h3>About this preview</h3><p>An early CoPolitic labs prototype, published openly so anyone can critique or fork it. Source: the CoPolitic-site repository on GitHub. <a href="../../">Back to CoPolitic</a>.</p></div>
 <div><h3>When nothing fits</h3><p>If no set resembles your answers, the cloud says so. That gap is useful: it may describe a set that does not exist yet.</p></div>
@@ -82,14 +94,14 @@ svg{width:100%;height:auto;display:block;border-radius:18px;background:radial-gr
 {
 const AX=[["Truth is handed down","Truth is worked out"],["The sacred is Someone","The sacred is impersonal, or absent"],["Something continues after death","Life ends, or it is unknown"],["Some lines never move","Right and wrong depend on context"],["Community first","Individual first"],["Keep what was handed down","Let traditions evolve"]];
 const Q=[
- {a:0,t:"Two respected voices disagree about how to live. You mostly trust…",o:["The one rooted in long tradition or revelation","Lean that way","Both equally","Lean the other way","The one with the best evidence and argument"]},
- {a:1,t:"Under a night sky, or at a birth, awe feels most like…",o:["Being in the presence of Someone","Lean that way","Hard to say","Lean the other way","The universe simply being itself"]},
- {a:2,t:"At a funeral, what feels truest to you?",o:["They continue, somewhere or somehow","Probably something continues","Honestly unknown","Probably nothing continues","Their life is complete; it ends here"]},
- {a:3,t:"A rule you were raised with collides with a friend's urgent need. You…",o:["Keep the rule; some lines do not move","Mostly keep it","Weigh it each time","Mostly bend it","Help the friend; the rule served a purpose"]},
- {a:4,t:"Your community asks you to set aside a personal plan for a shared project.",o:["The community comes first","Usually the community","Depends on the project","Usually my own path","My own path comes first"]},
- {a:5,t:"A practice kept for centuries could be changed to fit today.",o:["Keep it as it was","Change it only a little","Unsure","Change it with care","Change it; living traditions grow"]},
- {a:3,t:"Who should settle what is right for a whole society?",o:["Long-held teachings","Mostly long-held teachings","A mix","Mostly ongoing public reasoning","Ongoing public reasoning"]},
- {a:1,t:"On a hard day, where do you look for meaning?",o:["Prayer or a higher presence","Mostly a higher presence","Both","Mostly my own thinking and people","My own thinking and the people I love"]}];
+ {a:0,t:"Two respected voices disagree about how to live. {who} mostly trust{s}…",o:["The one rooted in long tradition or revelation","Lean that way","Both equally","Lean the other way","The one with the best evidence and argument"]},
+ {a:1,t:"Under a night sky, or at a birth, awe feels to {whom} most like…",o:["Being in the presence of Someone","Lean that way","Hard to say","Lean the other way","The universe simply being itself"]},
+ {a:2,t:"At a funeral, what feels truest to {whom}?",o:["They continue, somewhere or somehow","Probably something continues","Honestly unknown","Probably nothing continues","Their life is complete; it ends here"]},
+ {a:3,t:"A rule {who} grew up with collides with a friend's urgent need. {who} …",o:["Keep the rule; some lines do not move","Mostly keep it","Weigh it each time","Mostly bend it","Help the friend; the rule served a purpose"]},
+ {a:4,t:"{whose} community asks {whom} to set aside a personal plan for a shared project.",o:["The community comes first","Usually the community","Depends on the project","Usually my own path","My own path comes first"]},
+ {a:5,t:"A practice kept for centuries could be changed to fit today. {who} would…",o:["Keep it as it was","Change it only a little","Be unsure","Change it with care","Change it; living traditions grow"]},
+ {a:3,t:"Who should settle what is right for a whole society, in {whose} view?",o:["Long-held teachings","Mostly long-held teachings","A mix","Mostly ongoing public reasoning","Ongoing public reasoning"]},
+ {a:1,t:"On a hard day, where would {who} look for meaning?",o:["Prayer or a higher presence","Mostly a higher presence","Both","Mostly their own thinking and people","Their own thinking and the people they love"]}];
 const S=[
  {n:"Lanternfold",v:[-1,-1,-1,-1,-1,-1],d:"Truth arrives as a gift kept by a community over generations. A personal sacred presence is near, life continues beyond death, and the community holds its lines steady so they can be passed on whole."},
  {n:"Kinroot",v:[-.7,.2,-.5,-.4,-1,-.6],d:"Meaning lives in kin, ancestors and land. Ritual binds the living to those before them; the sacred is felt in belonging more than in doctrine."},
@@ -102,31 +114,63 @@ const S=[
  {n:"Driftwell",v:[.5,.3,1,.7,.7,.3],d:"Doubt is a home, not a waystation. The big questions stay open, and honesty about not knowing is itself a kind of integrity."},
  {n:"Quietfield",v:null,d:"The big questions do not press much. Life is full enough without settling them, and that is a stance too, not a gap."}];
 const POS=[[118,96],[300,62],[476,104],[86,246],[250,180],[420,214],[540,300],[150,370],[330,318],[468,392]];
-const ans=Array(Q.length).fill(undefined);
-let fb={};try{fb=JSON.parse(localStorage.getItem("cocloud-fb")||"{}")}catch(e){}
+const IDEAS=["someone you imagine","a character from a story","a version of yourself, past or future","the strongest holder of a view you disagree with","anyone at all"];
+const NAMES=["Kestrel","Wren","Juniper","Ash","Marlo","Sable","Tamsin","Orin","Lark","Fennel","Rowan","Pim"];
+const rname=(not)=>{let n;do{n=NAMES[Math.floor(Math.random()*NAMES.length)]}while(n===not);return n};
+const pair=()=>{const a=rname();return[{name:a,ans:Array(Q.length).fill(null)},{name:rname(a),ans:Array(Q.length).fill(null)}]};
+const COL=["#ff6f61","#3fb4a8","#e0a526","#9b7be0"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-document.getElementById("qs").innerHTML=Q.map((q,i)=>`<fieldset class="q" style="border:0"><p>${i+1}. ${esc(q.t)}</p><div class="scale">${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}">${esc(o)}</label>`).join("")}<label class="skip"><input type="radio" name="q${i}" value="skip">This does not matter much to me</label></div></fieldset>`).join("");
+let st={P:pair(),cur:0,fb:{}};
+try{const x=JSON.parse(localStorage.getItem("cocloud-r2")||"null");if(x&&x.P&&x.P.length)st=x}catch(e){}
+st.P.forEach(p=>delete p.mode);
+const save=()=>{try{localStorage.setItem("cocloud-r2",JSON.stringify(st))}catch(e){}};
+const P=()=>st.P[st.cur];
+function words(p){const n=esc(p.name);return{who:n,whom:n,whose:n+"'s",s:"s"}}
+function qtext(q,p){const w=words(p);let t=q.t.replace(/\{who\} mostly trust\{s\}/,w.who+" mostly trust"+w.s);return t.replace(/\{who\}/g,w.who).replace(/\{whom\}/g,w.whom).replace(/\{whose\}/g,w.whose).replace(/\{s\}/g,w.s)}
+function renderQs(){const p=P();
+ document.getElementById("askhead").innerHTML=`${esc(p.name)} is answering <span style="font:400 14px Inter,sans-serif;color:var(--soft)">· whoever ${esc(p.name)} is stays with you; this page never asks</span>`;
+ document.getElementById("qs").innerHTML=Q.map((q,i)=>`<fieldset class="q" style="border:0"><p>${i+1}. ${qtext(q,p)}</p><div class="scale">${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${p.ans[i]===j?"checked":""}>${esc(o)}</label>`).join("")}<label class="skip"><input type="radio" name="q${i}" value="skip" ${p.ans[i]==="skip"?"checked":""}>This does not matter much to ${esc(p.name)}</label></div></fieldset>`).join("")}
+function renderBar(){document.getElementById("pbar").innerHTML=st.P.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===st.cur}"><span class="sw" style="background:${COL[i]}"></span>${esc(p.name)}</button>`).join("")+(st.P.length<4?`<button id="padd">+ Add a persona</button>`:"")+`<button id="pren">Rename ${esc(P().name)}</button>`+(st.P.length>1?`<button id="pdel">Remove ${esc(P().name)}</button>`:"")+`<button id="pforget">Forget everything</button>`}
+function vecOf(p){const sum=Array(6).fill(0),n=Array(6).fill(0);let skips=0,answered=0;p.ans.forEach((v,i)=>{if(v===null||v===undefined)return;answered++;if(v==="skip"){skips++;return}sum[Q[i].a]+=(v-2)/2;n[Q[i].a]++});return{vec:sum.map((s,k)=>n[k]?s/n[k]:null),skips,answered}}
+function fitsOf(p){const m=vecOf(p);return S.map(s=>{if(!s.v)return m.answered?Math.min(1,m.skips/Math.max(4,m.answered)):0;let d=0,k=0;m.vec.forEach((v,a)=>{if(v===null)return;d+=(v-s.v[a])**2;k++});return k?Math.max(0,1-Math.sqrt(d/k)/2):0})}
 const svg=document.getElementById("cloud");
-svg.innerHTML=S.map((s,i)=>{const[x,y]=POS[i];return `<g class="set" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.n)}"><circle cx="${x}" cy="${y}" r="44" fill="var(--cloud)" opacity=".16"/><circle cx="${x-18}" cy="${y+8}" r="28" fill="var(--cloud)" opacity=".16"/><circle cx="${x+20}" cy="${y+10}" r="26" fill="var(--cloud)" opacity=".16"/><text x="${x}" y="${y+6}" text-anchor="middle">${esc(s.n)}</text></g>`}).join("");
-function me(){const sum=Array(6).fill(0),n=Array(6).fill(0);let skips=0,answered=0;ans.forEach((v,i)=>{if(v===undefined)return;answered++;if(v==="skip"){skips++;return}sum[Q[i].a]+=(v-2)/2;n[Q[i].a]++});return{vec:sum.map((s,k)=>n[k]?s/n[k]:null),skips,answered}}
-function fits(){const m=me();return S.map(s=>{if(!s.v)return m.answered?Math.min(1,m.skips/Math.max(4,m.answered)):0;let d=0,k=0;m.vec.forEach((v,a)=>{if(v===null)return;d+=(v-s.v[a])**2;k++});return k?Math.max(0,1-Math.sqrt(d/k)/2):0})}
-function draw(){const f=fits(),m=me();svg.querySelectorAll(".set").forEach((g,i)=>{const a=m.answered?.15+.85*f[i]**2:.55;g.style.opacity=a;g.querySelectorAll("circle").forEach(c=>c.setAttribute("opacity",(.08+.5*(m.answered?f[i]:.3)).toFixed(2)))});
- const best=Math.max(...f.slice(0,9));const note=document.getElementById("note");
- if(!m.answered)note.textContent="Answer any question to light up the cloud. Skip whatever does not matter to you.";
- else if(m.answered-m.skips<3)note.textContent="Keep going: a few more answers make the cloud meaningful.";
- else if(best<.62)note.innerHTML="<b>No set fits you closely.</b> That may be because your answers describe a set that does not exist yet. That is a useful finding, not a failure.";
- else note.textContent="Brighter sets resemble your answers more. Open any set, bright or dim, to read it."}
-function open(i){const s=S[i],m=me(),p=document.getElementById("panel");const mine=fb[s.n]||{};
- p.innerHTML=`<h2>${esc(s.n)}</h2><p>${esc(s.d)}</p>${s.v?`<div class="dims">${AX.map((ax,a)=>`<div class="dim"><span>${esc(ax[0])}</span><div class="bar"><i style="left:${(s.v[a]+1)*50}%"></i>${m.vec[a]!==null&&m.vec[a]!==undefined?`<i style="left:${(m.vec[a]+1)*50}%;background:var(--cloud);width:10px;height:10px;top:-1px" title="your answers"></i>`:""}</div><span>${esc(ax[1])}</span></div>`).join("")}</div><p style="font-size:13px;color:var(--soft)">Coral dot: this set. Small dot: your answers.</p>`:""}
- <p><b>Does this describe you?</b></p><div class="fb" data-k="fits">${["Yes","Partly","No"].map(b=>`<button aria-pressed="${mine.fits===b}">${b}</button>`).join("")}</div>
- <p><b>If you hold a tradition this resembles, is the description fair?</b></p><div class="fb" data-k="fair">${["Fair","Partly fair","Unfair","Not applicable"].map(b=>`<button aria-pressed="${mine.fair===b}">${b}</button>`).join("")}</div>
- <p style="font-size:13px;color:var(--soft)">Lineage: demonstration set with no real-world lineage (prototype).</p><button id="copy">Copy my feedback</button> <span id="cmsg" style="font-size:13px;color:var(--soft)"></span>`;
- p.classList.add("on");p.querySelectorAll(".fb button").forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.k;fb[s.n]={...(fb[s.n]||{}),[k]:b.textContent};try{localStorage.setItem("cocloud-fb",JSON.stringify(fb))}catch(e){}open(i)});
- document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({version:"cocloud-r0",answers:ans,feedback:fb},null,1));document.getElementById("cmsg").textContent="Copied."}catch(e){document.getElementById("cmsg").textContent="Copy was blocked by the browser."}}}
-document.getElementById("qs").addEventListener("change",e=>{const i=+e.target.name.slice(1);ans[i]=e.target.value==="skip"?"skip":+e.target.value;draw()});
+svg.innerHTML=S.map((s,i)=>{const[x,y]=POS[i];return `<g class="set" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.n)}"><circle cx="${x}" cy="${y}" r="44" fill="var(--cloud)" opacity=".16"/><circle cx="${x-18}" cy="${y+8}" r="28" fill="var(--cloud)" opacity=".16"/><circle cx="${x+20}" cy="${y+10}" r="26" fill="var(--cloud)" opacity=".16"/><text x="${x}" y="${y+6}" text-anchor="middle">${esc(s.n)}</text><g class="dots"></g></g>`}).join("");
+function draw(){const all=st.P.map(p=>({p,f:fitsOf(p),m:vecOf(p)}));const A=all[st.cur];
+ svg.querySelectorAll(".set").forEach((g,i)=>{const on=A.m.answered;g.style.opacity=on?.15+.85*A.f[i]**2:.55;g.querySelectorAll(":scope>circle").forEach(c=>c.setAttribute("opacity",(.08+.5*(on?A.f[i]:.3)).toFixed(2)));
+  const[x,y]=POS[i];g.querySelector(".dots").innerHTML=all.map((r,k)=>r.m.answered-r.m.skips>=3&&r.f[i]>=.62?`<circle cx="${x-24+k*16}" cy="${y+26}" r="6" fill="${COL[k]}"><title>${esc(r.p.name)}</title></circle>`:"").join("")});
+ const note=document.getElementById("note"),best=Math.max(...A.f.slice(0,9)),nm=esc(P().name);
+ if(!A.m.answered)note.textContent="Answer any question to light up the cloud. Skip whatever does not matter.";
+ else if(A.m.answered-A.m.skips<3)note.textContent="Keep going: a few more answers make the cloud meaningful.";
+ else if(best<.62)note.innerHTML=`<b>No set fits ${nm} closely.</b> That may describe a set that does not exist yet. That is a useful finding, not a failure.`;
+ else note.textContent="Brighter sets resemble these answers more. Open any set, bright or dim, to read it.";
+ const ready=all.filter(r=>r.m.answered-r.m.skips>=3);
+ if(ready.length>1){const shared=S.filter((s,i)=>ready.every(r=>r.f[i]>=.62)).map(s=>s.n);note.innerHTML+=`<br><span style="color:var(--ink)">Coloured dots mark each persona's closer sets. ${shared.length?"Shared by all: <b>"+shared.map(esc).join(", ")+"</b>.":"No set is shared by all of them yet; look for neighbours instead."}</span>`}}
+function open(i){const s=S[i],m=vecOf(P()),p=document.getElementById("panel"),key=P().name+"|"+s.n,mine=st.fb[key]||{};const nm=esc(P().name);
+ p.innerHTML=`<h2>${esc(s.n)}</h2><p>${esc(s.d)}</p>${s.v?`<div class="dims">${AX.map((ax,a)=>`<div class="dim"><span>${esc(ax[0])}</span><div class="bar"><i style="left:${(s.v[a]+1)*50}%"></i>${m.vec[a]!==null?`<i style="left:${(m.vec[a]+1)*50}%;background:${COL[st.cur]};width:10px;height:10px;top:-1px"></i>`:""}</div><span>${esc(ax[1])}</span></div>`).join("")}</div><p style="font-size:13px;color:var(--soft)">Large dot: this set. Small dot: ${nm}'s answers.</p>`:""}
+ <p><b>Does this describe ${nm}?</b></p><div class="fb" data-k="fits">${["Yes","Partly","No"].map(b=>`<button aria-pressed="${mine.fits===b}">${b}</button>`).join("")}</div>
+ ${true?`<p><b>Would people who hold a tradition like this call the description fair? (your best guess, or your own view)</b></p><div class="fb" data-k="fair">${["Fair","Partly fair","Unfair","Not applicable"].map(b=>`<button aria-pressed="${mine.fair===b}">${b}</button>`).join("")}</div>`:""}
+ <p style="font-size:13px;color:var(--soft)">Lineage: demonstration set with no real-world lineage (prototype).</p><button id="copy">Copy answers and feedback</button> <span id="cmsg" style="font-size:13px;color:var(--soft)"></span>`;
+ p.classList.add("on");p.querySelectorAll(".fb button").forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.k;st.fb[key]={...(st.fb[key]||{}),[k]:b.textContent};save();open(i)});
+ document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({version:"cocloud-r2",personas:st.P.map(p=>({name:p.name,ans:p.ans})),feedback:st.fb},null,1));document.getElementById("cmsg").textContent="Copied."}catch(e){document.getElementById("cmsg").textContent="Copy was blocked by the browser."}}}
+document.getElementById("pmodes").innerHTML=`<p style="font-weight:400;font-size:14px;color:var(--soft);margin:0">Ideas: ${IDEAS.map(esc).join(" · ")}. Nothing here records which.</p>`;
+document.getElementById("pwarn").textContent="If a persona stands for someone real, it is only your guess about them. Please don't use it to profile a real, named private person.";
+document.getElementById("pbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="pren"){ren=true;document.getElementById("pname").value=P().name;document.getElementById("pform").style.display="block";document.getElementById("pname").focus();return}
+ if(b.id==="padd"){ren=false;document.getElementById("pname").value="";document.getElementById("pform").style.display="block";document.getElementById("pname").focus();return}
+ if(b.id==="pforget"){try{localStorage.removeItem("cocloud-r2");localStorage.removeItem("cocloud-r1");localStorage.removeItem("cocloud-fb")}catch(e){}st={P:pair(),cur:0,fb:{}};renderAll();return}
+ if(b.id==="pdel"){st.P.splice(st.cur,1);st.cur=0;save();renderAll();return}
+ st.cur=+b.dataset.p;save();renderAll()});
+document.getElementById("pcancel").onclick=()=>{document.getElementById("pform").style.display="none"};
+let ren=false;
+document.getElementById("pform").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("pname").value.trim()||rname();
+ if(ren){P().name=name;ren=false;document.getElementById("pform").style.display="none";save();renderAll();return}
+ st.P.push({name,ans:Array(Q.length).fill(null)});st.cur=st.P.length-1;document.getElementById("pform").style.display="none";document.getElementById("pname").value="";save();renderAll()});
+document.getElementById("qs").addEventListener("change",e=>{const i=+e.target.name.slice(1);P().ans[i]=e.target.value==="skip"?"skip":+e.target.value;save();draw()});
 svg.addEventListener("click",e=>{const g=e.target.closest(".set");if(g)open(+g.dataset.i)});
 svg.addEventListener("keydown",e=>{const g=e.target.closest(".set");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(+g.dataset.i)}});
-draw();
+function renderAll(){renderBar();renderQs();draw();document.getElementById("panel").classList.remove("on")}
+renderAll();
+
 }
 </script>
 </body>

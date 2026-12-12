@@ -31,6 +31,9 @@ table.mx{border-collapse:collapse;width:100%;font-size:14px}
 .mxh{min-height:auto;padding:4px 8px;display:inline-flex;flex-direction:column;align-items:center}
 .mxh[aria-pressed=true]{border-color:var(--acc)}
 main.mxv{grid-template-columns:minmax(0,1fr)}
+.tipcard{background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid var(--acc);border-radius:14px;padding:12px 16px;margin:0 0 12px;font-size:15px}
+.tipcard b{color:var(--acc);font-size:13px;letter-spacing:.04em}
+#tips details{background:var(--card);border-radius:14px;padding:10px 16px}#tips summary{cursor:pointer;min-height:32px}#tips li{margin:6px 0}
 </style>
 </head>
 <body>
@@ -82,7 +85,7 @@ svg{width:100%;height:auto;display:block;border-radius:18px;background:radial-gr
 <p id="pwarn" style="font-weight:400;font-size:14px;color:var(--soft);margin:8px 0 0"></p>
 <div style="display:flex;gap:8px;margin-top:10px"><button type="submit">Start asking</button><button type="button" id="pcancel">Cancel</button></div></form>
 <h2 id="askhead" style="font-size:24px;margin:6px 0 10px"></h2>
-<div id="qs"></div></section>
+<div id="tipnow" aria-live="polite"></div><div id="qs"></div><div id="tips"></div></section>
 <section id="cloudbox" aria-label="Belief set cloud">
 <svg id="cloud" viewBox="0 0 600 440" role="img" aria-label="Cloud of belief sets; brighter sets fit your answers more closely"></svg>
 <div id="note">Answer any question to light up the cloud. Skip whatever does not matter to you.</div>
@@ -132,6 +135,19 @@ const NAMES=["Kestrel","Wren","Juniper","Ash","Marlo","Sable","Tamsin","Orin","L
 const rname=(not)=>{let n;do{n=NAMES[Math.floor(Math.random()*NAMES.length)]}while(n===not);return n};
 const pair=()=>{const a=rname(),l=Math.floor(Math.random()*6);return[{name:a,look:l,ans:Array(Q.length).fill(null)},{name:rname(a),look:(l+1+Math.floor(Math.random()*5))%6,ans:Array(Q.length).fill(null)}]};
 const COL=["#ff6f61","#3fb4a8","#e0a526","#9b7be0","#5aa9e6","#e07bb4","#8fcf5a","#f2994a","#4ecdc4","#c9a7ff"];
+const TIPS=["Most of what anyone believes arrived from someone else. That is as true of doubt as of faith.",
+"Two personas who split on every row can still share a meal.",
+"Keeping a tradition and changing one both take care. Neither is the lazy choice.",
+"A belief set is a place people stand, not a box people are.",
+"If no set fits, the map is too small, not the persona.",
+"Ask what a view protects before asking what it gets wrong.",
+"Holding a view firmly and holding it kindly are not opposites.",
+"Every set here has thoughtful people in it. Picture the best of them.",
+"Overlap is easy to miss when you only look for the split.",
+"Beliefs grow, settle, and sometimes come home. Each is a journey."];
+function tipsCheck(){st.tips=st.tips||[];const total=st.P.reduce((n,p)=>n+p.ans.filter(v=>v!==null&&v!==undefined).length,0);const due=Math.min(TIPS.length,Math.floor(total/3));let fresh=null;while(st.tips.length<due){const left=TIPS.map((_,i)=>i).filter(i=>!st.tips.includes(i));fresh=left[Math.floor(Math.random()*left.length)];st.tips.push(fresh)}
+ if(fresh!==null)document.getElementById("tipnow").innerHTML=`<div class="tipcard"><b>COTIP ${st.tips.length} OF ${TIPS.length} COLLECTED</b><br>${esc(TIPS[fresh])}</div>`;renderTips()}
+function renderTips(){const t=st.tips||[];document.getElementById("tips").innerHTML=t.length?`<details><summary>CoTips collected: ${t.length} of ${TIPS.length}</summary><ul>${t.map(i=>`<li>${esc(TIPS[i])}</li>`).join("")}</ul><p style="font-size:13px;color:var(--soft)">A new CoTip arrives every few answers. They are kept only on this device and cleared by Forget everything.</p></details>`:""}
 const LOOKS=["Orb","Flame","Kite","Lantern","Pebble","Star"];
 const MAXP=()=>matchMedia("(min-width:860px)").matches?10:4;
 function av(p,i,sz){const c=COL[i%10];let L=p.look;if(L==null){L=0;for(const ch of p.name)L=(L*31+ch.charCodeAt(0))%6}
@@ -196,10 +212,10 @@ document.getElementById("pform").addEventListener("submit",e=>{e.preventDefault(
  if(ren){P().name=name;ren=false;document.getElementById("pform").style.display="none";save();renderAll();return}
  st.P.push({name,look:Math.floor(Math.random()*6),ans:Array(Q.length).fill(null)});st.cur=st.P.length-1;document.getElementById("pform").style.display="none";document.getElementById("pname").value="";save();renderAll()});
 document.getElementById("qs").addEventListener("click",e=>{const b=e.target.closest(".mxh");if(!b)return;st.cur=+b.dataset.p;save();renderBar();renderQs();draw()});
-document.getElementById("qs").addEventListener("change",e=>{if(e.target.tagName==="SELECT"){const q=+e.target.dataset.q,k=+e.target.dataset.k,v=e.target.value;st.P[k].ans[q]=v===""?null:v==="skip"?"skip":+v;st.cur=k;save();renderBar();renderQs();draw();const s=document.querySelector(`select[data-q="${q}"][data-k="${k}"]`);if(s)s.focus();return}const i=+e.target.name.slice(1);P().ans[i]=e.target.value==="skip"?"skip":+e.target.value;save();draw()});
+document.getElementById("qs").addEventListener("change",e=>{setTimeout(()=>{tipsCheck();save()},0);if(e.target.tagName==="SELECT"){const q=+e.target.dataset.q,k=+e.target.dataset.k,v=e.target.value;st.P[k].ans[q]=v===""?null:v==="skip"?"skip":+v;st.cur=k;save();renderBar();renderQs();draw();const s=document.querySelector(`select[data-q="${q}"][data-k="${k}"]`);if(s)s.focus();return}const i=+e.target.name.slice(1);P().ans[i]=e.target.value==="skip"?"skip":+e.target.value;save();draw()});
 svg.addEventListener("click",e=>{const g=e.target.closest(".set");if(g)open(+g.dataset.i)});
 svg.addEventListener("keydown",e=>{const g=e.target.closest(".set");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(+g.dataset.i)}});
-function renderAll(){renderBar();renderQs();draw();document.getElementById("panel").classList.remove("on")}
+function renderAll(){renderBar();renderQs();draw();renderTips();document.getElementById("tipnow").innerHTML="";document.getElementById("panel").classList.remove("on")}
 renderAll();
 
 }

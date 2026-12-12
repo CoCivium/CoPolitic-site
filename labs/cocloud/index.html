@@ -18,7 +18,7 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;mar
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.av{vertical-align:middle;margin-right:6px;flex:none}
+svg.av{vertical-align:middle;margin-right:6px;flex:none;display:inline-block;background:none;border-radius:0}
 #pbar button{display:inline-flex;align-items:center}
 .mxwrap{overflow-x:auto;margin-bottom:12px}
 table.mx{border-collapse:collapse;width:100%;font-size:14px}
@@ -152,7 +152,7 @@ const LOOKS=["Orb","Flame","Kite","Lantern","Pebble","Star"];
 const MAXP=()=>matchMedia("(min-width:860px)").matches?10:4;
 function av(p,i,sz){const c=COL[i%10];let L=p.look;if(L==null){L=0;for(const ch of p.name)L=(L*31+ch.charCodeAt(0))%6}
  const sh=[`<circle cx="20" cy="21" r="15" fill="${c}"/>`,`<path d="M20 4C31 12 33 30 20 36C7 30 9 12 20 4Z" fill="${c}"/>`,`<path d="M20 4L35 20L20 36L5 20Z" fill="${c}"/>`,`<rect x="7" y="10" width="26" height="24" rx="9" fill="${c}"/><rect x="14" y="5" width="12" height="6" rx="3" fill="${c}"/>`,`<path d="M5 27C5 14 13 7 20 7S35 14 35 27C30 34 10 34 5 27Z" fill="${c}"/>`,`<path d="M20 4L24 15L36 15L26 22L30 34L20 27L10 34L14 22L4 15L16 15Z" fill="${c}"/>`][L%6];
- return `<svg class="av" width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-hidden="true">${sh}<circle cx="15.5" cy="21" r="2.6" fill="#10131a"/><circle cx="24.5" cy="21" r="2.6" fill="#10131a"/></svg>`}
+ return `<svg class="av" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;max-width:${sz}px" viewBox="0 0 40 40" aria-hidden="true">${sh}<circle cx="15.5" cy="21" r="2.6" fill="#10131a"/><circle cx="24.5" cy="21" r="2.6" fill="#10131a"/></svg>`}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let st={P:pair(),cur:0,fb:{}};
 try{const x=JSON.parse(localStorage.getItem("cocloud-r2")||"null");if(x&&x.P&&x.P.length)st=x}catch(e){}
@@ -161,7 +161,7 @@ const save=()=>{try{localStorage.setItem("cocloud-r2",JSON.stringify(st))}catch(
 const P=()=>st.P[st.cur];
 function words(p){const n=esc(p.name);return{who:n,whom:n,whose:n+"'s",s:"s"}}
 function qtext(q,p){const w=words(p);let t=q.t.replace(/\{who\} mostly trust\{s\}/,w.who+" mostly trust"+w.s);return t.replace(/\{who\}/g,w.who).replace(/\{whom\}/g,w.whom).replace(/\{whose\}/g,w.whose).replace(/\{s\}/g,w.s)}
-function gtext(q){let t=q.t.replace(/\{who\}/g,"they").replace(/\{whom\}/g,"them").replace(/\{whose\}/g,"their").replace(/\{s\}/g,"");return t.charAt(0).toUpperCase()+t.slice(1)}
+function gtext(q){let t=q.t.replace(/\{who\}/g,"they").replace(/\{whom\}/g,"them").replace(/\{whose\}/g,"their").replace(/\{s\}/g,"");return t.replace(/(^|[.?!]\s+)([a-z])/g,(m,x,y)=>x+y.toUpperCase())}
 function renderMatrix(){const H=document.getElementById("askhead");H.innerHTML=`All ${st.P.length} side by side <span style="font:400 14px Inter,sans-serif;color:var(--soft)">· whoever they are stays with you; this page never asks</span>`;
  const rows=Q.map((q,i)=>{const v=st.P.map(p=>p.ans[i]).filter(x=>typeof x==="number");const split=v.length>=2&&Math.max(...v)-Math.min(...v)>=3;
   return `<tr class="${split?"split":""}"><th scope="row">${i+1}. ${esc(gtext(q))}${split?' <span class="splitTag">they split here</span>':""}</th>${st.P.map((p,k)=>`<td><select data-q="${i}" data-k="${k}" aria-label="${esc(p.name)}, scenario ${i+1}"><option value="">–</option>${q.o.map((o,j)=>`<option value="${j}" ${p.ans[i]===j?"selected":""}>${esc(o)}</option>`).join("")}<option value="skip" ${p.ans[i]==="skip"?"selected":""}>Does not matter much</option></select></td>`).join("")}</tr>`}).join("");

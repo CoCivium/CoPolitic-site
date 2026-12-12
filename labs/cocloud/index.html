@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoCloud of belief sets</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="An interactive prototype that shows a cloud of named belief sets in no particular order. Visitors answer scenario questions and the sets that fit them glow brighter; they can open a set and say whether its description fits. Similar to a worldview or religion quiz, but with no ranking and newly coined names.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141632);--ink:light-dark(#171a2e,#eef0ff);--soft:light-dark(#5b6080,#a9aed6);--card:light-dark(#f2f4ff,#1d2045);--line:light-dark(#d9dcf2,#30346a);--acc:#ff6f61;--cloud:light-dark(#3b58c9,#cfd6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:28px 0 8px}header h1{font-size:clamp(32px,5vw,50px)}
+header p{color:var(--soft);max-width:70ch;margin:.2em 0}
+.tag{display:inline-block;font-size:13px;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:2px 10px;margin-bottom:10px}
+</style>
+<header class="wrap">
+<span class="tag">CoPolitic labs preview · demonstration sets · not indexed</span>
+<h1>A cloud of belief sets, in no particular order</h1>
+<p>Answer a few everyday scenarios. Sets that resemble your answers glow brighter; none is ranked first. Open any set to read it and tell us whether the description fits.</p>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;padding:14px 0 30px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.q{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.q p{margin:0 0 8px;font-weight:600}
+.scale{display:flex;flex-wrap:wrap;gap:6px}
+.scale label{flex:1 1 30%;display:flex;gap:6px;align-items:flex-start;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--line);cursor:pointer;min-height:44px}
+.scale label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.scale input{margin-top:3px}
+.skip{flex-basis:100%!important;color:var(--soft)}
+#cloudbox{position:sticky;top:12px;align-self:start}
+svg{width:100%;height:auto;display:block;border-radius:18px;background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--cloud) 18%,transparent),transparent 60%),var(--card)}
+.set{cursor:pointer;transition:opacity .4s}
+.set text{font:600 15px Fraunces,Georgia,serif;fill:var(--ink)}
+#note{min-height:3em;color:var(--soft);font-size:15px;margin:10px 2px}
+#panel{background:var(--card);border-radius:14px;padding:16px;margin-top:10px;display:none}
+#panel.on{display:block}
+.dims{display:grid;gap:4px;margin:10px 0;font-size:13px;color:var(--soft)}
+.dim{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:8px;align-items:center}
+.dim span:last-child{text-align:end}
+.bar{height:8px;border-radius:9px;background:var(--line);position:relative}
+.bar i{position:absolute;top:-3px;width:14px;height:14px;border-radius:50%;background:var(--acc);transform:translateX(-50%)}
+.fb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.fb button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+</style>
+<main class="wrap">
+<section id="qs" aria-label="Scenario questions"></section>
+<section id="cloudbox" aria-label="Belief set cloud">
+<svg id="cloud" viewBox="0 0 600 440" role="img" aria-label="Cloud of belief sets; brighter sets fit your answers more closely"></svg>
+<div id="note">Answer any question to light up the cloud. Skip whatever does not matter to you.</div>
+<div id="panel" aria-live="polite"></div>
+</section>
+</main>
+
+<style>
+.about{border-top:1px solid var(--line);padding:24px 0 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.about h3{font-size:20px}.about p{color:var(--soft);font-size:15px;margin:.2em 0}
+</style>
+<footer class="wrap about">
+<div><h3>Not about identity</h3><p>Nothing here says who you are or who you should be. Sets describe ideas, not people, and say nothing about the beliefs of anyone who built this site.</p></div>
+<div><h3>Names are new on purpose</h3><p>Coined names keep old labels from deciding for you. In this prototype the sets are invented demonstrations with no real-world lineage. Sets based on living traditions will show their lineage after you explore, and only once people who hold them agree the description is fair.</p></div>
+<div><h3>Your answers stay here</h3><p>Everything runs in your browser. Nothing is sent anywhere. Your feedback is kept only on this device, and you can copy it to share it if you choose.</p></div>
+<div><h3>About this preview</h3><p>An early CoPolitic labs prototype, published openly so anyone can critique or fork it. Source: the CoPolitic-site repository on GitHub. <a href="../../">Back to CoPolitic</a>.</p></div>
+<div><h3>When nothing fits</h3><p>If no set resembles your answers, the cloud says so. That gap is useful: it may describe a set that does not exist yet.</p></div>
+</footer>
+
+<script>
+{
+const AX=[["Truth is handed down","Truth is worked out"],["The sacred is Someone","The sacred is impersonal, or absent"],["Something continues after death","Life ends, or it is unknown"],["Some lines never move","Right and wrong depend on context"],["Community first","Individual first"],["Keep what was handed down","Let traditions evolve"]];
+const Q=[
+ {a:0,t:"Two respected voices disagree about how to live. You mostly trust…",o:["The one rooted in long tradition or revelation","Lean that way","Both equally","Lean the other way","The one with the best evidence and argument"]},
+ {a:1,t:"Under a night sky, or at a birth, awe feels most like…",o:["Being in the presence of Someone","Lean that way","Hard to say","Lean the other way","The universe simply being itself"]},
+ {a:2,t:"At a funeral, what feels truest to you?",o:["They continue, somewhere or somehow","Probably something continues","Honestly unknown","Probably nothing continues","Their life is complete; it ends here"]},
+ {a:3,t:"A rule you were raised with collides with a friend's urgent need. You…",o:["Keep the rule; some lines do not move","Mostly keep it","Weigh it each time","Mostly bend it","Help the friend; the rule served a purpose"]},
+ {a:4,t:"Your community asks you to set aside a personal plan for a shared project.",o:["The community comes first","Usually the community","Depends on the project","Usually my own path","My own path comes first"]},
+ {a:5,t:"A practice kept for centuries could be changed to fit today.",o:["Keep it as it was","Change it only a little","Unsure","Change it with care","Change it; living traditions grow"]},
+ {a:3,t:"Who should settle what is right for a whole society?",o:["Long-held teachings","Mostly long-held teachings","A mix","Mostly ongoing public reasoning","Ongoing public reasoning"]},
+ {a:1,t:"On a hard day, where do you look for meaning?",o:["Prayer or a higher presence","Mostly a higher presence","Both","Mostly my own thinking and people","My own thinking and the people I love"]}];
+const S=[
+ {n:"Lanternfold",v:[-1,-1,-1,-1,-1,-1],d:"Truth arrives as a gift kept by a community over generations. A personal sacred presence is near, life continues beyond death, and the community holds its lines steady so they can be passed on whole."},
+ {n:"Kinroot",v:[-.7,.2,-.5,-.4,-1,-.6],d:"Meaning lives in kin, ancestors and land. Ritual binds the living to those before them; the sacred is felt in belonging more than in doctrine."},
+ {n:"Rivenstone",v:[-.8,-.9,-.8,-1,.6,-.3],d:"Faith is a direct, personal relationship with the sacred. Conscience answers to fixed principles, but each person must take them up for themselves."},
+ {n:"Stillmark",v:[.4,.8,-.3,0,.5,0],d:"Practice comes before belief. Through attention and discipline one sees things as they are; the sacred is a quality of awareness rather than a being."},
+ {n:"Greenspiral",v:[.2,.6,-.2,.4,-.6,.6],d:"The sacred is in the living world and its cycles. People belong to an ecological community and owe care to what sustains them."},
+ {n:"Hearthcircle",v:[0,-.2,0,.6,-.8,.4],d:"What matters most is how people treat one another. Ethics grows from care in real relationships; beliefs about ultimate things can stay open."},
+ {n:"Openweave",v:[.8,.6,.6,.8,0,1],d:"Understanding is built together through reason and evidence and keeps improving. Ethics evolves as we learn; old wisdom is a resource, not a rulebook."},
+ {n:"Brightledger",v:[1,1,1,.4,.8,.6],d:"Only what can be tested deserves belief. There is no sacred beyond the natural world and one life to live; each person writes their own meaning."},
+ {n:"Driftwell",v:[.5,.3,1,.7,.7,.3],d:"Doubt is a home, not a waystation. The big questions stay open, and honesty about not knowing is itself a kind of integrity."},
+ {n:"Quietfield",v:null,d:"The big questions do not press much. Life is full enough without settling them, and that is a stance too, not a gap."}];
+const POS=[[118,96],[300,62],[476,104],[86,246],[250,180],[420,214],[540,300],[150,370],[330,318],[468,392]];
+const ans=Array(Q.length).fill(undefined);
+let fb={};try{fb=JSON.parse(localStorage.getItem("cocloud-fb")||"{}")}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("qs").innerHTML=Q.map((q,i)=>`<fieldset class="q" style="border:0"><p>${i+1}. ${esc(q.t)}</p><div class="scale">${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}">${esc(o)}</label>`).join("")}<label class="skip"><input type="radio" name="q${i}" value="skip">This does not matter much to me</label></div></fieldset>`).join("");
+const svg=document.getElementById("cloud");
+svg.innerHTML=S.map((s,i)=>{const[x,y]=POS[i];return `<g class="set" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.n)}"><circle cx="${x}" cy="${y}" r="44" fill="var(--cloud)" opacity=".16"/><circle cx="${x-18}" cy="${y+8}" r="28" fill="var(--cloud)" opacity=".16"/><circle cx="${x+20}" cy="${y+10}" r="26" fill="var(--cloud)" opacity=".16"/><text x="${x}" y="${y+6}" text-anchor="middle">${esc(s.n)}</text></g>`}).join("");
+function me(){const sum=Array(6).fill(0),n=Array(6).fill(0);let skips=0,answered=0;ans.forEach((v,i)=>{if(v===undefined)return;answered++;if(v==="skip"){skips++;return}sum[Q[i].a]+=(v-2)/2;n[Q[i].a]++});return{vec:sum.map((s,k)=>n[k]?s/n[k]:null),skips,answered}}
+function fits(){const m=me();return S.map(s=>{if(!s.v)return m.answered?Math.min(1,m.skips/Math.max(4,m.answered)):0;let d=0,k=0;m.vec.forEach((v,a)=>{if(v===null)return;d+=(v-s.v[a])**2;k++});return k?Math.max(0,1-Math.sqrt(d/k)/2):0})}
+function draw(){const f=fits(),m=me();svg.querySelectorAll(".set").forEach((g,i)=>{const a=m.answered?.15+.85*f[i]**2:.55;g.style.opacity=a;g.querySelectorAll("circle").forEach(c=>c.setAttribute("opacity",(.08+.5*(m.answered?f[i]:.3)).toFixed(2)))});
+ const best=Math.max(...f.slice(0,9));const note=document.getElementById("note");
+ if(!m.answered)note.textContent="Answer any question to light up the cloud. Skip whatever does not matter to you.";
+ else if(m.answered-m.skips<3)note.textContent="Keep going: a few more answers make the cloud meaningful.";
+ else if(best<.62)note.innerHTML="<b>No set fits you closely.</b> That may be because your answers describe a set that does not exist yet. That is a useful finding, not a failure.";
+ else note.textContent="Brighter sets resemble your answers more. Open any set, bright or dim, to read it."}
+function open(i){const s=S[i],m=me(),p=document.getElementById("panel");const mine=fb[s.n]||{};
+ p.innerHTML=`<h2>${esc(s.n)}</h2><p>${esc(s.d)}</p>${s.v?`<div class="dims">${AX.map((ax,a)=>`<div class="dim"><span>${esc(ax[0])}</span><div class="bar"><i style="left:${(s.v[a]+1)*50}%"></i>${m.vec[a]!==null&&m.vec[a]!==undefined?`<i style="left:${(m.vec[a]+1)*50}%;background:var(--cloud);width:10px;height:10px;top:-1px" title="your answers"></i>`:""}</div><span>${esc(ax[1])}</span></div>`).join("")}</div><p style="font-size:13px;color:var(--soft)">Coral dot: this set. Small dot: your answers.</p>`:""}
+ <p><b>Does this describe you?</b></p><div class="fb" data-k="fits">${["Yes","Partly","No"].map(b=>`<button aria-pressed="${mine.fits===b}">${b}</button>`).join("")}</div>
+ <p><b>If you hold a tradition this resembles, is the description fair?</b></p><div class="fb" data-k="fair">${["Fair","Partly fair","Unfair","Not applicable"].map(b=>`<button aria-pressed="${mine.fair===b}">${b}</button>`).join("")}</div>
+ <p style="font-size:13px;color:var(--soft)">Lineage: demonstration set with no real-world lineage (prototype).</p><button id="copy">Copy my feedback</button> <span id="cmsg" style="font-size:13px;color:var(--soft)"></span>`;
+ p.classList.add("on");p.querySelectorAll(".fb button").forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.k;fb[s.n]={...(fb[s.n]||{}),[k]:b.textContent};try{localStorage.setItem("cocloud-fb",JSON.stringify(fb))}catch(e){}open(i)});
+ document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({version:"cocloud-r0",answers:ans,feedback:fb},null,1));document.getElementById("cmsg").textContent="Copied."}catch(e){document.getElementById("cmsg").textContent="Copy was blocked by the browser."}}}
+document.getElementById("qs").addEventListener("change",e=>{const i=+e.target.name.slice(1);ans[i]=e.target.value==="skip"?"skip":+e.target.value;draw()});
+svg.addEventListener("click",e=>{const g=e.target.closest(".set");if(g)open(+g.dataset.i)});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".set");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(+g.dataset.i)}});
+draw();
+}
+</script>
+</body>
+</html>

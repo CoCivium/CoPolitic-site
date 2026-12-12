@@ -18,6 +18,19 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;mar
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.av{vertical-align:middle;margin-right:6px;flex:none}
+#pbar button{display:inline-flex;align-items:center}
+.mxwrap{overflow-x:auto;margin-bottom:12px}
+table.mx{border-collapse:collapse;width:100%;font-size:14px}
+.mx th,.mx td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.mx thead th{position:sticky;top:0;background:var(--bg);text-align:center}
+.mx tbody th{min-width:220px;font-weight:500}
+.mx select{font:inherit;width:100%;min-width:130px;min-height:40px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.mx tr.split th{color:var(--acc)}
+.splitTag{display:inline-block;font-size:12px;border:1px solid var(--acc);border-radius:99px;padding:0 8px;margin-left:4px}
+.mxh{min-height:auto;padding:4px 8px;display:inline-flex;flex-direction:column;align-items:center}
+.mxh[aria-pressed=true]{border-color:var(--acc)}
+main.mxv{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -29,7 +42,7 @@ header p{color:var(--soft);max-width:70ch;margin:.2em 0}
 <header class="wrap">
 <span class="tag">CoPolitic labs preview · demonstration sets · personas · not indexed</span>
 <h1>A cloud of belief sets, in no particular order</h1>
-<p>Two personas answer the same everyday scenarios, and the cloud shows where they meet and part. Either one may be you, or neither: the page never asks, and nothing it keeps can say. Rename them, add more, or switch between them. Sets that resemble your answers glow brighter; none is ranked first. Open any set to read it and tell us whether the description fits.</p>
+<p>Two personas answer the same everyday scenarios, and the cloud shows where they meet and part. Either one may be you, or neither: the page never asks, and nothing it keeps can say. Give them a look, rename them, add up to ten on a wide screen, and see them all side by side to find where they split. Sets that resemble your answers glow brighter; none is ranked first. Open any set to read it and tell us whether the description fits.</p>
 </header>
 
 <style>
@@ -117,8 +130,13 @@ const POS=[[118,96],[300,62],[476,104],[86,246],[250,180],[420,214],[540,300],[1
 const IDEAS=["someone you imagine","a character from a story","a version of yourself, past or future","the strongest holder of a view you disagree with","anyone at all"];
 const NAMES=["Kestrel","Wren","Juniper","Ash","Marlo","Sable","Tamsin","Orin","Lark","Fennel","Rowan","Pim"];
 const rname=(not)=>{let n;do{n=NAMES[Math.floor(Math.random()*NAMES.length)]}while(n===not);return n};
-const pair=()=>{const a=rname();return[{name:a,ans:Array(Q.length).fill(null)},{name:rname(a),ans:Array(Q.length).fill(null)}]};
-const COL=["#ff6f61","#3fb4a8","#e0a526","#9b7be0"];
+const pair=()=>{const a=rname(),l=Math.floor(Math.random()*6);return[{name:a,look:l,ans:Array(Q.length).fill(null)},{name:rname(a),look:(l+1+Math.floor(Math.random()*5))%6,ans:Array(Q.length).fill(null)}]};
+const COL=["#ff6f61","#3fb4a8","#e0a526","#9b7be0","#5aa9e6","#e07bb4","#8fcf5a","#f2994a","#4ecdc4","#c9a7ff"];
+const LOOKS=["Orb","Flame","Kite","Lantern","Pebble","Star"];
+const MAXP=()=>matchMedia("(min-width:860px)").matches?10:4;
+function av(p,i,sz){const c=COL[i%10];let L=p.look;if(L==null){L=0;for(const ch of p.name)L=(L*31+ch.charCodeAt(0))%6}
+ const sh=[`<circle cx="20" cy="21" r="15" fill="${c}"/>`,`<path d="M20 4C31 12 33 30 20 36C7 30 9 12 20 4Z" fill="${c}"/>`,`<path d="M20 4L35 20L20 36L5 20Z" fill="${c}"/>`,`<rect x="7" y="10" width="26" height="24" rx="9" fill="${c}"/><rect x="14" y="5" width="12" height="6" rx="3" fill="${c}"/>`,`<path d="M5 27C5 14 13 7 20 7S35 14 35 27C30 34 10 34 5 27Z" fill="${c}"/>`,`<path d="M20 4L24 15L36 15L26 22L30 34L20 27L10 34L14 22L4 15L16 15Z" fill="${c}"/>`][L%6];
+ return `<svg class="av" width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-hidden="true">${sh}<circle cx="15.5" cy="21" r="2.6" fill="#10131a"/><circle cx="24.5" cy="21" r="2.6" fill="#10131a"/></svg>`}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let st={P:pair(),cur:0,fb:{}};
 try{const x=JSON.parse(localStorage.getItem("cocloud-r2")||"null");if(x&&x.P&&x.P.length)st=x}catch(e){}
@@ -127,17 +145,27 @@ const save=()=>{try{localStorage.setItem("cocloud-r2",JSON.stringify(st))}catch(
 const P=()=>st.P[st.cur];
 function words(p){const n=esc(p.name);return{who:n,whom:n,whose:n+"'s",s:"s"}}
 function qtext(q,p){const w=words(p);let t=q.t.replace(/\{who\} mostly trust\{s\}/,w.who+" mostly trust"+w.s);return t.replace(/\{who\}/g,w.who).replace(/\{whom\}/g,w.whom).replace(/\{whose\}/g,w.whose).replace(/\{s\}/g,w.s)}
-function renderQs(){const p=P();
- document.getElementById("askhead").innerHTML=`${esc(p.name)} is answering <span style="font:400 14px Inter,sans-serif;color:var(--soft)">· whoever ${esc(p.name)} is stays with you; this page never asks</span>`;
+function gtext(q){let t=q.t.replace(/\{who\}/g,"they").replace(/\{whom\}/g,"them").replace(/\{whose\}/g,"their").replace(/\{s\}/g,"");return t.charAt(0).toUpperCase()+t.slice(1)}
+function renderMatrix(){const H=document.getElementById("askhead");H.innerHTML=`All ${st.P.length} side by side <span style="font:400 14px Inter,sans-serif;color:var(--soft)">· whoever they are stays with you; this page never asks</span>`;
+ const rows=Q.map((q,i)=>{const v=st.P.map(p=>p.ans[i]).filter(x=>typeof x==="number");const split=v.length>=2&&Math.max(...v)-Math.min(...v)>=3;
+  return `<tr class="${split?"split":""}"><th scope="row">${i+1}. ${esc(gtext(q))}${split?' <span class="splitTag">they split here</span>':""}</th>${st.P.map((p,k)=>`<td><select data-q="${i}" data-k="${k}" aria-label="${esc(p.name)}, scenario ${i+1}"><option value="">–</option>${q.o.map((o,j)=>`<option value="${j}" ${p.ans[i]===j?"selected":""}>${esc(o)}</option>`).join("")}<option value="skip" ${p.ans[i]==="skip"?"selected":""}>Does not matter much</option></select></td>`).join("")}</tr>`}).join("");
+ const close=`<tr><th scope="row">Closest set (3+ answers)</th>${st.P.map(p=>{const m=vecOf(p);if(m.answered-m.skips<3)return `<td style="color:var(--soft)">–</td>`;const f=fitsOf(p),b=f.indexOf(Math.max(...f));return `<td><b>${esc(S[b].n)}</b></td>`}).join("")}</tr>`;
+ document.getElementById("qs").innerHTML=`<div class="mxwrap"><table class="mx"><thead><tr><th scope="col" style="text-align:left">Scenario</th>${st.P.map((p,k)=>`<th scope="col"><button class="mxh" data-p="${k}" aria-pressed="${k===st.cur}" title="Light the cloud for ${esc(p.name)}">${av(p,k,32)}${esc(p.name)}</button></th>`).join("")}</tr></thead><tbody>${rows}${close}</tbody></table></div>`}
+function renderQs(){document.querySelector("main").classList.toggle("mxv",st.view==="matrix");if(st.view==="matrix"&&st.P.length>1)return renderMatrix();const p=P();
+ document.getElementById("askhead").innerHTML=`${av(p,st.cur,44)}${esc(p.name)} is answering <span style="font:400 14px Inter,sans-serif;color:var(--soft)">· whoever ${esc(p.name)} is stays with you; this page never asks</span>`;
  document.getElementById("qs").innerHTML=Q.map((q,i)=>`<fieldset class="q" style="border:0"><p>${i+1}. ${qtext(q,p)}</p><div class="scale">${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" ${p.ans[i]===j?"checked":""}>${esc(o)}</label>`).join("")}<label class="skip"><input type="radio" name="q${i}" value="skip" ${p.ans[i]==="skip"?"checked":""}>This does not matter much to ${esc(p.name)}</label></div></fieldset>`).join("")}
-function renderBar(){document.getElementById("pbar").innerHTML=st.P.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===st.cur}"><span class="sw" style="background:${COL[i]}"></span>${esc(p.name)}</button>`).join("")+(st.P.length<4?`<button id="padd">+ Add a persona</button>`:"")+`<button id="pren">Rename ${esc(P().name)}</button>`+(st.P.length>1?`<button id="pdel">Remove ${esc(P().name)}</button>`:"")+`<button id="pforget">Forget everything</button>`}
+function renderBar(){const mx=st.view==="matrix"&&st.P.length>1;document.getElementById("pbar").innerHTML=st.P.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===st.cur}">${av(p,i,26)}${esc(p.name)}</button>`).join("")
+ +(st.P.length<MAXP()?`<button id="padd">+ Add a persona</button>`:"")
+ +(st.P.length>1?`<button id="pview">${mx?"One at a time":"See all side by side"}</button>`:"")
+ +`<button id="plook">Change ${esc(P().name)}'s look</button><button id="pren">Rename ${esc(P().name)}</button>`
+ +(st.P.length>1?`<button id="pdel">Remove ${esc(P().name)}</button>`:"")+`<button id="pforget">Forget everything</button>`}
 function vecOf(p){const sum=Array(6).fill(0),n=Array(6).fill(0);let skips=0,answered=0;p.ans.forEach((v,i)=>{if(v===null||v===undefined)return;answered++;if(v==="skip"){skips++;return}sum[Q[i].a]+=(v-2)/2;n[Q[i].a]++});return{vec:sum.map((s,k)=>n[k]?s/n[k]:null),skips,answered}}
 function fitsOf(p){const m=vecOf(p);return S.map(s=>{if(!s.v)return m.answered?Math.min(1,m.skips/Math.max(4,m.answered)):0;let d=0,k=0;m.vec.forEach((v,a)=>{if(v===null)return;d+=(v-s.v[a])**2;k++});return k?Math.max(0,1-Math.sqrt(d/k)/2):0})}
 const svg=document.getElementById("cloud");
 svg.innerHTML=S.map((s,i)=>{const[x,y]=POS[i];return `<g class="set" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.n)}"><circle cx="${x}" cy="${y}" r="44" fill="var(--cloud)" opacity=".16"/><circle cx="${x-18}" cy="${y+8}" r="28" fill="var(--cloud)" opacity=".16"/><circle cx="${x+20}" cy="${y+10}" r="26" fill="var(--cloud)" opacity=".16"/><text x="${x}" y="${y+6}" text-anchor="middle">${esc(s.n)}</text><g class="dots"></g></g>`}).join("");
 function draw(){const all=st.P.map(p=>({p,f:fitsOf(p),m:vecOf(p)}));const A=all[st.cur];
  svg.querySelectorAll(".set").forEach((g,i)=>{const on=A.m.answered;g.style.opacity=on?.15+.85*A.f[i]**2:.55;g.querySelectorAll(":scope>circle").forEach(c=>c.setAttribute("opacity",(.08+.5*(on?A.f[i]:.3)).toFixed(2)));
-  const[x,y]=POS[i];g.querySelector(".dots").innerHTML=all.map((r,k)=>r.m.answered-r.m.skips>=3&&r.f[i]>=.62?`<circle cx="${x-24+k*16}" cy="${y+26}" r="6" fill="${COL[k]}"><title>${esc(r.p.name)}</title></circle>`:"").join("")});
+  const[x,y]=POS[i];g.querySelector(".dots").innerHTML=all.map((r,k)=>r.m.answered-r.m.skips>=3&&r.f[i]>=.62?`<circle cx="${x-(all.length-1)*(all.length>4?9:16)/2+k*(all.length>4?9:16)}" cy="${y+26}" r="${all.length>4?4:6}" fill="${COL[k%10]}"><title>${esc(r.p.name)}</title></circle>`:"").join("")});
  const note=document.getElementById("note"),best=Math.max(...A.f.slice(0,9)),nm=esc(P().name);
  if(!A.m.answered)note.textContent="Answer any question to light up the cloud. Skip whatever does not matter.";
  else if(A.m.answered-A.m.skips<3)note.textContent="Keep going: a few more answers make the cloud meaningful.";
@@ -151,10 +179,12 @@ function open(i){const s=S[i],m=vecOf(P()),p=document.getElementById("panel"),ke
  ${true?`<p><b>Would people who hold a tradition like this call the description fair? (your best guess, or your own view)</b></p><div class="fb" data-k="fair">${["Fair","Partly fair","Unfair","Not applicable"].map(b=>`<button aria-pressed="${mine.fair===b}">${b}</button>`).join("")}</div>`:""}
  <p style="font-size:13px;color:var(--soft)">Lineage: demonstration set with no real-world lineage (prototype).</p><button id="copy">Copy answers and feedback</button> <span id="cmsg" style="font-size:13px;color:var(--soft)"></span>`;
  p.classList.add("on");p.querySelectorAll(".fb button").forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.k;st.fb[key]={...(st.fb[key]||{}),[k]:b.textContent};save();open(i)});
- document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({version:"cocloud-r2",personas:st.P.map(p=>({name:p.name,ans:p.ans})),feedback:st.fb},null,1));document.getElementById("cmsg").textContent="Copied."}catch(e){document.getElementById("cmsg").textContent="Copy was blocked by the browser."}}}
+ document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({version:"cocloud-r2",personas:st.P.map(p=>({name:p.name,look:LOOKS[(p.look??0)%6],ans:p.ans})),feedback:st.fb},null,1));document.getElementById("cmsg").textContent="Copied."}catch(e){document.getElementById("cmsg").textContent="Copy was blocked by the browser."}}}
 document.getElementById("pmodes").innerHTML=`<p style="font-weight:400;font-size:14px;color:var(--soft);margin:0">Ideas: ${IDEAS.map(esc).join(" · ")}. Nothing here records which.</p>`;
 document.getElementById("pwarn").textContent="If a persona stands for someone real, it is only your guess about them. Please don't use it to profile a real, named private person.";
 document.getElementById("pbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="pview"){st.view=st.view==="matrix"?"one":"matrix";save();renderAll();return}
+ if(b.id==="plook"){const p=P();p.look=((p.look??0)+1)%6;save();renderAll();return}
  if(b.id==="pren"){ren=true;document.getElementById("pname").value=P().name;document.getElementById("pform").style.display="block";document.getElementById("pname").focus();return}
  if(b.id==="padd"){ren=false;document.getElementById("pname").value="";document.getElementById("pform").style.display="block";document.getElementById("pname").focus();return}
  if(b.id==="pforget"){try{localStorage.removeItem("cocloud-r2");localStorage.removeItem("cocloud-r1");localStorage.removeItem("cocloud-fb")}catch(e){}st={P:pair(),cur:0,fb:{}};renderAll();return}
@@ -164,8 +194,9 @@ document.getElementById("pcancel").onclick=()=>{document.getElementById("pform")
 let ren=false;
 document.getElementById("pform").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("pname").value.trim()||rname();
  if(ren){P().name=name;ren=false;document.getElementById("pform").style.display="none";save();renderAll();return}
- st.P.push({name,ans:Array(Q.length).fill(null)});st.cur=st.P.length-1;document.getElementById("pform").style.display="none";document.getElementById("pname").value="";save();renderAll()});
-document.getElementById("qs").addEventListener("change",e=>{const i=+e.target.name.slice(1);P().ans[i]=e.target.value==="skip"?"skip":+e.target.value;save();draw()});
+ st.P.push({name,look:Math.floor(Math.random()*6),ans:Array(Q.length).fill(null)});st.cur=st.P.length-1;document.getElementById("pform").style.display="none";document.getElementById("pname").value="";save();renderAll()});
+document.getElementById("qs").addEventListener("click",e=>{const b=e.target.closest(".mxh");if(!b)return;st.cur=+b.dataset.p;save();renderBar();renderQs();draw()});
+document.getElementById("qs").addEventListener("change",e=>{if(e.target.tagName==="SELECT"){const q=+e.target.dataset.q,k=+e.target.dataset.k,v=e.target.value;st.P[k].ans[q]=v===""?null:v==="skip"?"skip":+v;st.cur=k;save();renderBar();renderQs();draw();const s=document.querySelector(`select[data-q="${q}"][data-k="${k}"]`);if(s)s.focus();return}const i=+e.target.name.slice(1);P().ans[i]=e.target.value==="skip"?"skip":+e.target.value;save();draw()});
 svg.addEventListener("click",e=>{const g=e.target.closest(".set");if(g)open(+g.dataset.i)});
 svg.addEventListener("keydown",e=>{const g=e.target.closest(".set");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(+g.dataset.i)}});
 function renderAll(){renderBar();renderQs();draw();document.getElementById("panel").classList.remove("on")}
